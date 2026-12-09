@@ -41,6 +41,9 @@
 .vg-pill-y .vg-dot, .vg-pill-y .vg-dot::after { background: #fb8542; }
 .vg-pill-r .vg-dot, .vg-pill-r .vg-dot::after { background: #f5365c; }
 .vg-pill-data { font-size: 12px; color: #8d90a3; }
+/* servizio nuovo (primi 30 giorni): bordo dorato come il suo #ID e «· New service» in oro (Mirko, 9 dic 2026) */
+.vg-pill.vg-pill-new { border: 1px solid #d4af37; }
+.vg-pill-nuovo { color: #e8c66a; font-weight: 700; }
 
 /* New order: quadro di tutti i servizi, al primo New order dopo il login */
 .vg-status-welcome { margin: 0 0 16px; }

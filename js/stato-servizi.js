@@ -152,9 +152,11 @@
             if (!/^\d+$/.test(id || '')) { box.style.display = 'none'; return; }
             box.style.display = '';
             // pillola col pallino e lo stato, poi la data in grigio (Mirko, 24 nov 2026, 18:29, versione B)
-            var pillola = el('span', 'vg-pill vg-pill-' + stato(id));
+            // servizio nei suoi primi 30 giorni: «Working well · New service», bordo dorato come il suo #ID (Mirko, 9 dic 2026)
+            var pillola = el('span', 'vg-pill vg-pill-' + stato(id) + (nuovo(id) ? ' vg-pill-new' : ''));
             pillola.appendChild(el('i', 'vg-dot'));
             pillola.appendChild(document.createTextNode(STATI[stato(id)]));
+            if (nuovo(id)) pillola.appendChild(el('span', 'vg-pill-nuovo', '· New service'));
             box.appendChild(pillola);
             box.appendChild(el('span', 'vg-pill-data', 'Status updated ' + data()));
         }

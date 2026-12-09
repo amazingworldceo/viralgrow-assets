@@ -165,6 +165,13 @@ body span.select2-dropdown [id^="select2-orderform-service-result-"] { padding: 
 body span.select2-dropdown [id^="select2-orderform-service-result-"] > :first-child { padding: 10px 12px; }
 body span.select2-dropdown .select2-results__option--highlighted,
 body span.select2-dropdown .select2-results__option[aria-selected="true"].select2-results__option--highlighted { background: rgba(93, 89, 255, .18); color: #a9a7ff !important; }
+/* tendina Service (select2 del pannello, voci <a>): il tema colorava di blu pieno sia la voce scelta sia quella sotto il
+   mouse, due voci blu insieme. Ora la scelta ha solo un velo leggero, si accende solo quella sotto il mouse o il dito
+   (Mirko, 9 dic 2026 04:15) */
+body .select2-container--default span.select2-dropdown .select2-results__option.active { background: none; }
+body .select2-container--default span.select2-dropdown .select2-results__option.active a { background: none; box-shadow: inset 3px 0 0 #a9a7ff; }
+body .select2-container--default span.select2-dropdown .select2-results__option a:hover,
+body .select2-container--default span.select2-dropdown .select2-results__option.active a:hover { background: rgba(93, 89, 255, .35); }
 body span.select2-dropdown .select2-results__option[aria-selected="true"] { background: rgba(93, 89, 255, .18); }
 /* Category e Method (select2 messo da restyle-2026.js): il campo come quello di Service, freccetta nostra */
 .vg-s2 .select2-selection--single.form-control { display: flex; align-items: center; height: auto !important; min-height: 38px; padding: 6px 44px 6px 12px; }
@@ -676,7 +683,13 @@ body.vg-pop-open { overflow: hidden; }
 /* New services subito sotto My favorites, stessa larghezza (Mirko, 9 dic 2026) */
 .vg-plat-grid .vg-plat-btn.vg-new-btn { grid-column: 1 / span 2; }
 .vg-plat-grid .vg-new-btn + .vg-plat-btn { grid-column-start: 1; }
-@media (min-width: 1200px) { .vg-plat-grid .vg-plat-btn.vg-new-btn { grid-column: 3 / span 2; } }
+/* da PC sulla stessa riga: My favorites sopra Instagram + TikTok, New services sopra YouTube + Facebook (Mirko, 9 dic 2026
+   04:15); senza My favorites (non loggati) New services al centro. Telefono e tablet com'erano */
+@media (min-width: 1200px) {
+    .vg-plat-grid .vg-plat-btn.vg-fav-btn { grid-column: 2 / span 2; }
+    .vg-plat-grid .vg-plat-btn.vg-new-btn { grid-column: 4 / span 2; }
+    .vg-plat-grid .vg-plat-btn.vg-new-btn:first-child { grid-column: 3 / span 2; }
+}
 @media (max-width: 1199px) { .vg-plat-grid .vg-plat-btn.vg-new-btn { grid-column: 1 / -1; } }
 .vg-plat-btn.vg-new-btn i { color: #7ee2a8; }
 .vg-plat-btn.vg-new-btn.active { background: linear-gradient(90deg, #5d59ff, #7a5cff); border-color: #5d59ff; }
