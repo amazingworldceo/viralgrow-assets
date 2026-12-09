@@ -435,6 +435,9 @@
     var ALTRE = { nome: 'Other', icona: 'fas fa-ellipsis-h' }, TUTTE = { nome: 'All', icona: 'fas fa-th-large' };
     // "My favorites" in testa, lungo quanto All + Instagram (Mirko, 22 nov 2026)
     var PREFERITI = { nome: 'My favorites', icona: 'fas fa-star' };
+    // "New services" subito sotto: i servizi entrati nel listino da meno di 30 giorni, che restano anche nella loro
+    // categoria; l'elenco lo scrive ogni mattina il job (colori.json, campo nuovi) e dopo 30 giorni esce da solo (Mirko, 9 dic 2026)
+    var NUOVI = { nome: 'New services', icona: 'fas fa-bolt' };
     function piattaformaDi(nomeCategoria) {
         return (PIATTAFORME.find(function (p) { return p.re.test(nomeCategoria); }) || ALTRE).nome;
     }
@@ -450,10 +453,12 @@
         // "All" in testa, poi Instagram, TikTok, YouTube, Facebook, Other (Mirko, 20 nov 2026)
         voci = [TUTTE].concat(voci);
         if (voci.length < 3) return;  // una piattaforma sola: i quadratini non servono
+        voci = [NUOVI].concat(voci);
         if (conPreferiti) voci = [PREFERITI].concat(voci);
         var riga = el('div', 'vg-plat');
         voci.forEach(function (p) {
-            var b = el('button', 'vg-plat-btn' + (p === TUTTE ? ' active' : '') + (p === PREFERITI ? ' vg-fav-btn' : ''));
+            var b = el('button', 'vg-plat-btn' + (p === TUTTE ? ' active' : '') + (p === PREFERITI ? ' vg-fav-btn' : '') +
+                (p === NUOVI ? ' vg-new-btn' : ''));
             b.type = 'button';
             b.appendChild(el('i', p.icona));
             b.appendChild(el('span', '', p.nome));
@@ -497,15 +502,16 @@
         // si apre su My favorites se ci sono preferiti, o se la top 10 si sta caricando (Mirko, 22 nov 2026); se no su All
         var iniziale = conPreferiti && (preferiti(catalogo).length || serveTop10(catalogo)) ? PREFERITI.nome : TUTTE.nome;
         barraPiattaforme(tutte.map(function (o) { return o.textContent; }), function (nome) {
-            var preferitiScelti = nome === PREFERITI.nome;
-            // My favorites: nella tendina tutte le categorie, cosi' ogni preferito si puo' scegliere
-            var scelta = nome === TUTTE.nome || preferitiScelti ? tutte : tutte.filter(function (o) { return piattaformaDi(o.textContent) === nome; });
+            var preferitiScelti = nome === PREFERITI.nome, nuoviScelti = nome === NUOVI.nome;
+            // My favorites e New services: nella tendina tutte le categorie, cosi' ogni servizio dell'elenco si puo' scegliere
+            var scelta = nome === TUTTE.nome || preferitiScelti || nuoviScelti ? tutte
+                : tutte.filter(function (o) { return piattaformaDi(o.textContent) === nome; });
             var prima = categoria.value;
             categoria.textContent = '';
             scelta.forEach(function (o) { categoria.appendChild(o); });
             categoria.value = scelta.some(function (o) { return o.value === prima; }) ? prima : scelta[0].value;
             if (categoria.value !== prima) categoria.dispatchEvent(new Event('change', { bubbles: true }));
-            mostraPreferiti(preferitiScelti);
+            mostraPreferiti(preferitiScelti || nuoviScelti, nuoviScelti);
         }, true, iniziale, conPreferiti);   // quadratini grandi sotto il titolo, come Services (Mirko, 22 nov 2026)
         if (conPreferiti && serveTop10(catalogo)) caricaTop10(catalogo);
     }
@@ -558,12 +564,13 @@
         var tutteLeCategorie = voci[0], tendina = document.getElementById('dropdown-categories');
         barraPiattaforme(nomi, function (nome) {
             schedaServizi = nome;
-            var fuori = function (categoria) { return nome !== TUTTE.nome && nome !== PREFERITI.nome && piattaformaDi(categoria) !== nome; };
+            var elenco = nome === PREFERITI.nome || nome === NUOVI.nome;
+            var fuori = function (categoria) { return nome !== TUTTE.nome && !elenco && piattaformaDi(categoria) !== nome; };
             righe.forEach(function (r) { r.classList.toggle('vg-plat-off', fuori(r.getAttribute('data-index'))); });
             voci.forEach(function (a, i) { if (i) a.classList.toggle('vg-plat-off', fuori(a.getAttribute('data-target'))); });
             // categoria scelta di un'altra piattaforma: si torna a "All Categories"
             if (tendina && tutteLeCategorie && tendina.value !== tutteLeCategorie.getAttribute('data-target') &&
-                (fuori(tendina.value) || nome === PREFERITI.nome) && typeof window.dropdownChange === 'function') window.dropdownChange(tutteLeCategorie);
+                (fuori(tendina.value) || elenco) && typeof window.dropdownChange === 'function') window.dropdownChange(tutteLeCategorie);
             filtraPreferitiServizi();
         }, true, TUTTE.nome, !!document.getElementById('sidenav-main'));
         stelleServizi();
@@ -787,7 +794,20 @@
     }
 
     // New order: l'elenco dei preferiti sotto i quadratini; un clic sceglie categoria e servizio come farebbe il cliente
-    var elencoAperto = false, top10InCorso = false;
+    var elencoAperto = false, elencoNuovi = false, top10InCorso = false;
+    // New services: gli ID da colori.json (campo nuovi), letti una volta per pagina; senza file l'elenco resta vuoto
+    var nuoviIds = null, VUOTO_NUOVI = 'No new services right now. Check back soon.';
+    function caricaNuovi() {
+        if (nuoviIds) return Promise.resolve(nuoviIds);
+        return fetch(COLORI + '?v=' + new Date().toISOString().slice(0, 13)).then(function (r) { return r.json(); })
+            .then(function (d) { return (d.nuovi || []).map(String); }, function () { return []; })
+            .then(function (ids) { nuoviIds = ids; return ids; });
+    }
+    // i nuovi ancora in vendita, dal piu' recente
+    function nuovi(cat) {
+        return (nuoviIds || []).filter(function (id) { return cat[id]; }).map(function (id) { return cat[id]; })
+            .sort(function (a, b) { return b.id - a.id; });
+    }
     function scegliServizio(s) {
         var categoria = document.getElementById('orderform-category'), servizio = document.getElementById('orderform-service');
         if (!categoria || !servizio) return;
@@ -821,9 +841,14 @@
         box.hidden = !elencoAperto;
         if (!elencoAperto) return;
         box.textContent = '';
-        var lista = preferiti(cat), scelto = (document.getElementById('orderform-service') || {}).value;
+        if (elencoNuovi && !nuoviIds) {
+            box.appendChild(el('p', 'vg-fav-empty', 'Loading new services…'));
+            caricaNuovi().then(disegnaPreferiti);
+            return;
+        }
+        var lista = elencoNuovi ? nuovi(cat) : preferiti(cat), scelto = (document.getElementById('orderform-service') || {}).value;
         if (!lista.length) {
-            box.appendChild(el('p', 'vg-fav-empty', top10InCorso ? 'Loading your most ordered services…'
+            box.appendChild(el('p', 'vg-fav-empty', elencoNuovi ? VUOTO_NUOVI : top10InCorso ? 'Loading your most ordered services…'
                 : 'No favorites yet. Tap ☆ next to a service to save it here.'));
             return;
         }
@@ -835,14 +860,15 @@
             var testo = el('span', 'vg-fav-name', nomeServizio(s));
             riga.appendChild(testo);
             riga.appendChild(el('span', 'vg-fav-price', soldi(parseFloat(s.price) || 0, '$') + '/1K'));
-            riga.appendChild(stella(s.id, true));
+            riga.appendChild(stella(s.id, !!s.favorite));
             riga.addEventListener('click', function () { scegliServizio(s); });
             riga.addEventListener('keydown', function (e) { if (e.key === 'Enter') scegliServizio(s); });
             box.appendChild(riga);
         });
     }
-    function mostraPreferiti(aperto) {
+    function mostraPreferiti(aperto, soloNuovi) {
         elencoAperto = aperto;
+        elencoNuovi = !!soloNuovi;
         setTimeout(disegnaPreferiti, 0);   // la barra entra nella pagina subito dopo il primo clic
     }
     // la stella accanto a "Service": segue il servizio scelto
@@ -950,25 +976,29 @@
             return r;
         });
     }
+    // Services, My favorites (servizi con la stella) e New services (servizi di colori.json -> nuovi)
     function filtraPreferitiServizi() {
-        var soloPreferiti = schedaServizi === PREFERITI.nome, conPreferiti = {};
-        var righe = document.querySelectorAll('.services-page tr[data-index]');
+        var soloPreferiti = schedaServizi === PREFERITI.nome, soloNuovi = schedaServizi === NUOVI.nome, filtro = soloPreferiti || soloNuovi;
+        if (soloNuovi && !nuoviIds) { caricaNuovi().then(filtraPreferitiServizi); return; }
+        var conServizi = {}, righe = document.querySelectorAll('.services-page tr[data-index]');
+        function servizio(r) { return r.querySelector('td.service-name'); }
         righe.forEach(function (r) {
-            var s = r.querySelector('.vg-star'), dentro = !soloPreferiti || (s && s.classList.contains('on'));
-            if (s) r.classList.toggle('vg-fav-off', !dentro);
-            if (s && dentro) conPreferiti[r.getAttribute('data-index')] = true;
+            if (!servizio(r)) return;
+            var s = r.querySelector('.vg-star'), id = r.firstElementChild.textContent.replace(/\D/g, '');
+            var dentro = soloNuovi ? nuoviIds.indexOf(id) >= 0 : !soloPreferiti || !!(s && s.classList.contains('on'));
+            r.classList.toggle('vg-fav-off', !dentro);
+            if (dentro) conServizi[r.getAttribute('data-index')] = true;
         });
-        righe.forEach(function (r) {   // i titoli delle categorie restano solo sopra i loro preferiti
-            if (!r.querySelector('.vg-star')) r.classList.toggle('vg-fav-off', soloPreferiti && !conPreferiti[r.getAttribute('data-index')]);
+        righe.forEach(function (r) {   // i titoli delle categorie restano solo sopra i loro servizi dell'elenco
+            if (!servizio(r)) r.classList.toggle('vg-fav-off', filtro && !conServizi[r.getAttribute('data-index')]);
         });
         var vuoto = document.querySelector('.vg-fav-none');
-        if (soloPreferiti && !Object.keys(conPreferiti).length) {
-            if (!vuoto) {
-                vuoto = el('p', 'vg-fav-none', 'No favorites yet. Tap ☆ next to a service to save it here.');
-                var tab = document.querySelector('.services-page table');
-                if (tab) tab.parentNode.insertBefore(vuoto, tab);
-            }
-        } else if (vuoto) vuoto.remove();
+        if (vuoto) vuoto.remove();
+        if (filtro && !Object.keys(conServizi).length) {
+            vuoto = el('p', 'vg-fav-none', soloNuovi ? VUOTO_NUOVI : 'No favorites yet. Tap ☆ next to a service to save it here.');
+            var tab = document.querySelector('.services-page table');
+            if (tab) tab.parentNode.insertBefore(vuoto, tab);
+        }
     }
     // Orders e Refill: stellina gialla prima del #ID se il servizio e' nei preferiti (come in Services), niente se non
     // lo e' (Mirko, 23 nov 2026). Solo da vedere: i preferiti si cambiano in Services e New order

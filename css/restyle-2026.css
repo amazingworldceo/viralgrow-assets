@@ -668,6 +668,14 @@ body.vg-pop-open { overflow: hidden; }
 @media (min-width: 1200px) { .vg-plat-grid .vg-plat-btn.vg-fav-btn { grid-column: 3 / span 2; } }
 /* telefono e tablet: My favorites su tutta la riga, anche quando le piattaforme stanno su 3 colonne (Mirko, 23 nov 2026) */
 @media (max-width: 1199px) { .vg-plat-grid .vg-plat-btn.vg-fav-btn { grid-column: 1 / -1; } }
+/* New services subito sotto My favorites, stessa larghezza (Mirko, 9 dic 2026) */
+.vg-plat-grid .vg-plat-btn.vg-new-btn { grid-column: 1 / span 2; }
+.vg-plat-grid .vg-new-btn + .vg-plat-btn { grid-column-start: 1; }
+@media (min-width: 1200px) { .vg-plat-grid .vg-plat-btn.vg-new-btn { grid-column: 3 / span 2; } }
+@media (max-width: 1199px) { .vg-plat-grid .vg-plat-btn.vg-new-btn { grid-column: 1 / -1; } }
+.vg-plat-btn.vg-new-btn i { color: #7ee2a8; }
+.vg-plat-btn.vg-new-btn.active { background: linear-gradient(90deg, #5d59ff, #7a5cff); border-color: #5d59ff; }
+.vg-plat-btn.vg-new-btn.active i { color: #b8f5d0; }
 .vg-plat-btn.vg-fav-btn i { color: #f5c518; }
 .vg-plat-btn.vg-fav-btn.active { background: linear-gradient(90deg, #5d59ff, #7a5cff); border-color: #5d59ff; }
 .vg-plat-btn.vg-fav-btn.active i { color: #ffd84d; }
