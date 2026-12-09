@@ -229,6 +229,11 @@ body.vg-neworder #order-form .form-group:has(input.form-control) { margin-bottom
 body.vg-neworder #order-form .form-control:not(textarea) { height: 38px !important; padding: 0 12px; }
 body.vg-neworder #order-form .select2-selection.form-control { display: flex; align-items: center; }
 body.vg-neworder #order-form .select2-selection__rendered { padding: 0 !important; line-height: normal !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* il nome scelto si legge TUTTO, a capo su piu' righe, mai «…» (Mirko, 9 dic 2026 04:25): Service e Category */
+body.vg-neworder #order-form .select2-selection__rendered,
+.vg-s2 .select2-selection__rendered { white-space: normal !important; text-overflow: clip !important; overflow: visible !important; overflow-wrap: anywhere; line-height: 1.4 !important; }
+body.vg-neworder #order-form .select2-selection.form-control { height: auto !important; min-height: 38px; padding-top: 7px; padding-bottom: 7px; }
+body.vg-neworder #order-form .select2-selection__rendered .vg-price { white-space: normal; }
 /* prezzo del servizio su una riga sua, violetto chiaro (lo mette restyle-2026.js); il campo Service si allunga */
 .vg-price { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; line-height: 1.3; color: #a9a7ff; white-space: nowrap; }
 .select2-results__option--highlighted .vg-price { color: #fff; }
