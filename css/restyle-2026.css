@@ -153,13 +153,18 @@ body .innerMainPage .card .form-group .select2-selection.form-control {
     border: 1px solid rgba(255, 255, 255, .12);
     color: #fff;
 }
+/* tendina aperta: il campo resta nero e si accende solo il nome, in lilla; nell'elenco la voce sotto il mouse ha un velo
+   viola e il nome lilla, la voce gia' scelta il nome lilla (prima era quasi nera sul fondo scuro: la riga "spenta")
+   (Mirko, 9 dic 2026: «farei accendere solo il nome del servizio») */
+body .innerMainPage .card .form-group .select2-container--open .select2-selection__rendered { color: #a9a7ff !important; }
+body span.select2-dropdown .select2-results__option[aria-selected="true"] { color: #a9a7ff !important; }
 body span.select2-dropdown { background: #1a1d26; border: 1px solid rgba(93, 89, 255, .6); }
 /* un po' d'aria tra una voce e l'altra in tutti i menu a tendina (Service, Category, Method) */
 body span.select2-dropdown .select2-results__option { color: #fff; padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
 body span.select2-dropdown [id^="select2-orderform-service-result-"] { padding: 0; }
 body span.select2-dropdown [id^="select2-orderform-service-result-"] > :first-child { padding: 10px 12px; }
 body span.select2-dropdown .select2-results__option--highlighted,
-body span.select2-dropdown .select2-results__option[aria-selected="true"].select2-results__option--highlighted { background: #5d59ff; color: #fff; }
+body span.select2-dropdown .select2-results__option[aria-selected="true"].select2-results__option--highlighted { background: rgba(93, 89, 255, .18); color: #a9a7ff !important; }
 body span.select2-dropdown .select2-results__option[aria-selected="true"] { background: rgba(93, 89, 255, .18); }
 /* Category e Method (select2 messo da restyle-2026.js): il campo come quello di Service, freccetta nostra */
 .vg-s2 .select2-selection--single.form-control { display: flex; align-items: center; height: auto !important; min-height: 38px; padding: 6px 44px 6px 12px; }

@@ -799,8 +799,8 @@
     var nuoviIds = null, VUOTO_NUOVI = 'No new services right now. Check back soon.';
     function caricaNuovi() {
         if (nuoviIds) return Promise.resolve(nuoviIds);
-        return fetch(COLORI + '?v=' + new Date().toISOString().slice(0, 13)).then(function (r) { return r.json(); })
-            .then(function (d) { return (d.nuovi || []).map(String); }, function () { return []; })
+        return leggiColori().then(function (d) { return ((d && d.nuovi) || []).map(String); })
+            .catch(function () { return []; })
             .then(function (ids) { nuoviIds = ids; return ids; });
     }
     // i nuovi ancora in vendita, dal piu' recente
@@ -1042,11 +1042,16 @@
     // dura; tornato verde = "Service restored" per 24 ore; sparito dall'elenco = "currently unavailable" dopo due letture a
     // 10 minuti l'una dall'altra, finche' il cliente non toglie la stella. Dati incerti (rete, file vecchio) = niente avviso.
     var COLORI = 'https://raw.githubusercontent.com/amazingworldceo/viralgrow-assets/stato/colori.json';
+    // colori.json una volta sola per pagina (campanella e New services)
+    var colori = null;
+    function leggiColori() {
+        return colori || (colori = fetch(COLORI + '?v=' + new Date().toISOString().slice(0, 13)).then(function (r) { return r.json(); }));
+    }
     function leggiJSON(chiave) { try { return JSON.parse(memoria(chiave) || '{}') || {}; } catch (e) { return {}; } }
     function avvisiPreferiti() {
         var lista = document.getElementById('spam_messages'), bottone = document.getElementById('notification-button');
         if (!lista || !bottone || !document.getElementById('sidenav-main')) return;
-        Promise.all([leggiCatalogo(false), fetch(COLORI + '?v=' + new Date().toISOString().slice(0, 13)).then(function (r) { return r.json(); })])
+        Promise.all([leggiCatalogo(false), leggiColori()])
             .then(function (v) {
                 var c = v[0], stati = v[1], ora = Date.now();
                 var vecchi = !stati.aggiornato || ora - Date.parse(stati.aggiornato) > 3 * 86400000;
