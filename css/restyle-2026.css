@@ -498,6 +498,42 @@ body.vg-pop-open { overflow: hidden; }
     background: #5d59ff; color: #fff !important; font-size: 16px; font-weight: 700; text-decoration: none !important;
 }
 @media (min-width: 768px) { .vg-pay-links { grid-template-columns: repeat(5, 1fr); } }
+/* Email di pagamento: riquadro dal numero "1." al bordo destro, su una riga (Mirko, 10 dic 2026).
+   La misura la sceglie emailSuUnaRiga() nel JS (18px, poi giu' fino a 13px); vg-copy-wrap = va a capo come prima */
+.vg-pay-steps li .vg-copy {
+    display: flex;
+    justify-content: space-between;
+    margin-left: -20px;               /* = padding-left di .vg-pay-steps: parte dove inizia il numero */
+    width: calc(100% + 20px);
+    font-size: 18px;
+    white-space: nowrap;
+}
+.vg-pay-steps li .vg-copy.vg-copy-wrap { white-space: normal; font-size: inherit; }
+@media (max-width: 480px) { .vg-pay-steps li .vg-copy { padding: 8px 10px; gap: 8px; } }
+
+/* Barra in alto: "+ Add funds" prima del saldo (Mirko, 10 dic 2026) */
+.navbar-top .vg-bal { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.navbar-top .vg-bal .badge { font-size: 11.6px; padding: 6.2px 6.6px; transition: background-color .3s, color .3s; }   /* +10% */
+.vg-addfunds {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #5d59ff; color: #fff;
+    border-radius: 6px; padding: 5px 9px;
+    font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+}
+.vg-addfunds i { font-size: 10px; }
+@media (max-width: 359px) { .vg-addfunds { font-size: 0; gap: 0; padding: 6px 8px; } .vg-addfunds i { font-size: 11px; } }   /* telefoni stretti: solo il "+" */
+/* da $10 a $5 giallo; sotto $5 rosso scuro (non natalizio) con un alone che si allarga piano, il testo resta fermo */
+.navbar-top .vg-bal.vg-bal-low .badge { background: #ffc531 !important; color: #1a1b24 !important; }
+.navbar-top .vg-bal.vg-bal-empty .badge {
+    background: #b3263c !important; color: #fff !important;
+    animation: vg-bal-pulse 2.4s ease-in-out infinite;
+}
+@keyframes vg-bal-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(179, 38, 60, .6); }
+    70%  { box-shadow: 0 0 0 7px rgba(179, 38, 60, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(179, 38, 60, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .navbar-top .vg-bal.vg-bal-empty .badge { animation: none; } }
 .vg-ticket-btn.vg-ticket-big { margin: 6px auto 10px; padding: 12px 32px; font-size: 17px; font-weight: 700; }
 /* Mass order: l'esempio grigio (non sembra gia' scritto) e il campo piu' basso */
 .massorder-page textarea::placeholder { color: #5f6375; opacity: 1; }

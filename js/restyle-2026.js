@@ -734,6 +734,38 @@
             });
             campo.appendChild(b);
         });
+        emailSuUnaRiga();
+    }
+
+    // Add funds: l'email di pagamento su una riga (Mirko, 10 dic 2026): parte da 18px e scende di mezzo pixel finche'
+    // ci sta, minimo 13px; un indirizzo che non ci sta neanche cosi' (crypto) va a capo come prima
+    function emailSuUnaRiga() {
+        document.querySelectorAll('.vg-pay-steps li .vg-copy').forEach(function (c) {
+            if (!c.clientWidth) return;   // metodo nascosto: si misura quando si vede
+            c.classList.remove('vg-copy-wrap');
+            var px = 18;
+            c.style.fontSize = px + 'px';
+            while (c.scrollWidth > c.clientWidth && px > 13) { px -= 0.5; c.style.fontSize = px + 'px'; }
+            if (c.scrollWidth > c.clientWidth) { c.style.fontSize = ''; c.classList.add('vg-copy-wrap'); }
+        });
+    }
+
+    // Barra in alto: "+ Add funds" prima del saldo; saldo giallo da $10 a $5, rosso scuro che pulsa sotto $5
+    // (Mirko, 10 dic 2026). Il saldo e' gia' un link ad Add funds: il pulsante sta dentro lo stesso link.
+    function saldoEAddFunds() {
+        var badge = document.querySelector('.navbar-top a[href*="addfunds"] .badge');
+        var link = badge && badge.closest('a');
+        if (!link || link.classList.contains('vg-bal')) return;
+        var bottone = el('span', 'vg-addfunds');
+        bottone.appendChild(el('i', 'fas fa-plus'));
+        bottone.appendChild(document.createTextNode('Add funds'));
+        link.insertBefore(bottone, badge);
+        link.classList.add('vg-bal');
+        // "$1,234.56" o "1.234,56 €": l'ultima virgola o l'ultimo punto seguiti da 1-2 cifre sono i decimali
+        var t = badge.textContent.replace(/[^0-9.,\-]/g, '').replace(/[.,](?=\d{3}(\D|$))/g, '').replace(',', '.');
+        var n = parseFloat(t);
+        if (n <= 5) link.classList.add('vg-bal-empty');
+        else if (n <= 10) link.classList.add('vg-bal-low');
     }
 
     // ===== My favorites (Mirko, 22 nov 2026, regole riviste con Astra) =====
@@ -1132,7 +1164,7 @@
         }
         // New order compatto (il CSS stringe gli spazi solo su questa pagina)
         if (document.getElementById('order-form')) document.body.classList.add('vg-neworder');
-        [titoloPagina, videoInCima, caricaCopertina, dal2020, secondoTitolo, pulsanteSignIn, animazioniPrima, faqCompatte, ordiniASchede, stelleOrdini, numeriOrdini, affiliatiASchede, oggettiTicket, pagineMinori, pulsantiCopia].forEach(function (f) {
+        [saldoEAddFunds, titoloPagina, videoInCima, caricaCopertina, dal2020, secondoTitolo, pulsanteSignIn, animazioniPrima, faqCompatte, ordiniASchede, stelleOrdini, numeriOrdini, affiliatiASchede, oggettiTicket, pagineMinori, pulsantiCopia].forEach(function (f) {
             try { f(); } catch (e) { /* un ritocco che non riesce non deve fermare gli altri */ }
         });
         // Dopo gli script del pannello (i loro "ready" di jQuery, registrati prima di questo): New order e Services si
@@ -1152,5 +1184,9 @@
         // Le istruzioni dei metodi di pagamento cambiano quando si sceglie un metodo diverso
         var metodo = document.getElementById('method');
         if (metodo) metodo.addEventListener('change', function () { setTimeout(function () { pulsantiCopia(); bottoneTicket(); }, 300); });
+        // telefono girato o finestra allargata: l'email si rimisura
+        window.addEventListener('resize', emailSuUnaRiga);
+        // il font del sito puo' arrivare dopo: misura di nuovo quando c'e'
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(emailSuUnaRiga);
     });
 })();
