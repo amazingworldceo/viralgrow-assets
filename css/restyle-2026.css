@@ -514,12 +514,16 @@ body.vg-pop-open { overflow: hidden; }
 /* Barra in alto: "+ Add funds" prima del saldo (Mirko, 10 dic 2026) */
 .navbar-top .vg-bal { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .navbar-top .vg-bal .badge { font-size: 11.6px; padding: 6.2px 6.6px; transition: background-color .3s, color .3s; }   /* +10% */
+/* leggero (solo bordo) finche' i soldi ci sono; viola pieno sotto $10 (Mirko, 10 dic 2026: «troppo pesante») */
 .vg-addfunds {
     display: inline-flex; align-items: center; gap: 4px;
-    background: #5d59ff; color: #fff;
-    border-radius: 6px; padding: 5px 9px;
+    background: transparent; color: #a9a7ff;
+    border: 1px solid rgba(93, 89, 255, .7);
+    border-radius: 6px; padding: 4px 8px;
     font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+    transition: background-color .3s, color .3s, border-color .3s;
 }
+.vg-bal-low .vg-addfunds, .vg-bal-empty .vg-addfunds { background: #5d59ff; border-color: #5d59ff; color: #fff; }
 .vg-addfunds i { font-size: 10px; }
 @media (max-width: 359px) { .vg-addfunds { font-size: 0; gap: 0; padding: 6px 8px; } .vg-addfunds i { font-size: 11px; } }   /* telefoni stretti: solo il "+" */
 /* da $10 a $5 giallo; sotto $5 rosso scuro (non natalizio) con un alone che si allarga piano, il testo resta fermo */
