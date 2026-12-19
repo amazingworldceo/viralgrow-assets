@@ -3,6 +3,13 @@
    riapre va fatta in layout.twig (copia pronta in backup-tema) e questo file si toglie. Caricato dal
    campo codice di Google Analytics (admin > Settings > Integrations), visibilita' All. */
 (function () {
+    // 20 dic 2026: da telefono i loghi «As seen on» e i bottoni restavano invisibili (la pagina carica due
+    // copie di AOS). Si spegne solo l'animazione d'entrata: ogni [data-aos] e' sempre visibile e al suo posto.
+    // Quando il tema si riapre la stessa regola va in restyle-2026.css.
+    var stile = document.createElement('style');
+    stile.textContent = '[data-aos]{opacity:1!important;transform:none!important}';
+    (document.head || document.documentElement).appendChild(stile);
+
     var MAIL = 'viralgrowrevolution@gmail.com';
     var VECCHIA = 'info@viralgrow.io';
 
