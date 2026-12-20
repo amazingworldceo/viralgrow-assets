@@ -92,7 +92,11 @@
         'font-size:13px;font-weight:600;color:#e6e6f0;background:#0f1015;border:1px solid rgba(255,255,255,.12);cursor:pointer;white-space:nowrap}',
         '.vg-bolla small{color:#8a8fa3;font-weight:500}',
         '.vg-bolla.on{color:#fff;background:rgba(93,89,255,.18);border-color:#5d59ff}',
-        '.vg-servizi{display:grid;gap:8px;margin:0 0 20px;max-height:520px;overflow-y:auto}',
+        // l'elenco e' un riquadro che si scorre col dito al suo interno, la pagina resta ferma (Mirko, 20 dic 2026 14:48);
+        // in fondo una sfumatura dice che sotto ce ne sono altri
+        '.vg-servizi{display:grid;align-content:start;gap:8px;margin:0 0 20px;max-height:min(420px,52vh);overflow-y:auto;',
+        'overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 4px 24px 0;',
+        '-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}',
         '.vg-srv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px;border-radius:10px;background:#0f1015;',
         'border:1px solid rgba(255,255,255,.08);cursor:pointer;text-align:left}',
         '.vg-srv:hover,.vg-srv.on{border-color:#5d59ff}.vg-srv.on{background:rgba(93,89,255,.12)}',
