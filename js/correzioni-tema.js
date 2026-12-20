@@ -103,7 +103,7 @@
         '.vg-srv-p .vg-srv-v{color:#c9c7ff;font-weight:600}.vg-srv-p .vg-srv-v.nuovo{color:#ffc43d}.vg-srv-f{color:#7ee2a8;opacity:.85}',
         '.vg-vuoto{grid-column:1/-1;color:#8a8fa3;padding:6px 2px}',
         '@media(max-width:600px){.vg-bolle{grid-template-columns:repeat(2,minmax(0,1fr))}',
-        '.vg-srv{flex-direction:column}.vg-srv-p{text-align:left;white-space:normal}}'
+        '.vg-srv{flex-direction:column;align-items:stretch;gap:3px}.vg-srv-p{text-align:left;white-space:normal}}'
     ].join('');
     (document.head || document.documentElement).appendChild(stile2);
 
