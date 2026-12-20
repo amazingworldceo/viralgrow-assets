@@ -197,7 +197,14 @@
                 riga.addEventListener('keydown', function (e) { if (e.key === 'Enter') scegli(s, riga); });
                 lista.appendChild(riga);
             });
+            altezza();
         }
+        // il riquadro mostra 2 servizi interi e l'inizio del terzo, sfumato: il resto si scorre (Mirko, 20 dic 2026 14:53)
+        function altezza() {
+            var r = lista.children;
+            lista.style.maxHeight = r.length > 2 ? (r[1].offsetTop + r[1].offsetHeight - lista.offsetTop + 30) + 'px' : '';
+        }
+        window.addEventListener('resize', altezza);
 
         // voci = [[emoji, nome, servizi]]: una bolla per voce con servizi; si apre la prima
         function disegna(voci, vuoto) {
