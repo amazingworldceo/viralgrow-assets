@@ -88,19 +88,19 @@
         '.vg-bolle-on .vg-plat-grid .vg-plat-btn.vg-new-btn,.vg-bolle-on .vg-plat-grid .vg-new-btn+.vg-plat-btn{grid-column:auto!important}',
         '.vg-bolle-on .vg-plat-btn.vg-tutte,.vg-bolle-on .vg-fav-list,.vg-bolle-on .vg-cat-group{display:none!important}',
         '.vg-bolle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:-8px 0 16px}',
-        '.vg-bolla{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 10px;border-radius:999px;',
+        '.vg-bolla{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:5px 10px;border-radius:999px;',
         'font-size:13px;font-weight:600;color:#e6e6f0;background:#0f1015;border:1px solid rgba(255,255,255,.12);cursor:pointer;white-space:nowrap}',
         '.vg-bolla small{color:#8a8fa3;font-weight:500}',
         '.vg-bolla.on{color:#fff;background:rgba(93,89,255,.18);border-color:#5d59ff}',
         '.vg-servizi{display:grid;gap:8px;margin:0 0 20px;max-height:520px;overflow-y:auto}',
-        '.vg-srv{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;background:#0f1015;',
+        '.vg-srv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px;border-radius:10px;background:#0f1015;',
         'border:1px solid rgba(255,255,255,.08);cursor:pointer;text-align:left}',
         '.vg-srv:hover,.vg-srv.on{border-color:#5d59ff}.vg-srv.on{background:rgba(93,89,255,.12)}',
         '.vg-srv-n{color:#fff;font-size:14px}.vg-srv-n b{color:#a9a7ff;font-weight:600;margin-right:4px}',
         '.vg-srv-p{flex:none;text-align:right;white-space:nowrap;color:#7ee2a8;font-weight:700}',
         '.vg-srv-p span{color:#8a8fa3;font-weight:500;font-size:12px}',
         '.vg-srv-p small{display:block;font-weight:500;font-size:12px;margin-top:2px}',
-        '.vg-srv-v{color:#c9c7ff}.vg-srv-v.nuovo{color:#ffc43d}.vg-srv-f{color:#7ee2a8;opacity:.85}',
+        '.vg-srv-p .vg-srv-v{color:#c9c7ff;font-weight:600}.vg-srv-p .vg-srv-v.nuovo{color:#ffc43d}.vg-srv-f{color:#7ee2a8;opacity:.85}',
         '.vg-vuoto{grid-column:1/-1;color:#8a8fa3;padding:6px 2px}',
         '@media(max-width:600px){.vg-bolle{grid-template-columns:repeat(2,minmax(0,1fr))}',
         '.vg-srv{flex-direction:column}.vg-srv-p{text-align:left;white-space:normal}}'
@@ -183,7 +183,9 @@
                 p.appendChild(document.createTextNode((prezzo[0] || s.price) + ' '));
                 p.appendChild(el('span', '', 'per ' + (prezzo[1] || '1000')));
                 var t = String(s.average_time || ''), nuovo = !t || NUOVO.test(t);
-                p.appendChild(el('small', 'vg-srv-v' + (nuovo ? ' nuovo' : ''), '⚡ ' + (nuovo ? 'New service · no data available' : 'Speed: ' + t)));
+                // la velocita' sulla riga del prezzo, scritta corta (Mirko, 20 dic 2026 14:46: righe piu' basse)
+                var corto = t.replace(/\s*hours?/, 'h').replace(/\s*minutes?/, 'm').replace(/\s*days?/, 'd');
+                p.appendChild(el('span', 'vg-srv-v' + (nuovo ? ' nuovo' : ''), ' · ⚡ ' + (nuovo ? 'New service · no data available' : corto)));
                 if (ordini(s)) p.appendChild(el('small', 'vg-srv-f', '✓ ' + ordini(s).toLocaleString('en-US') + ' completed orders · last 30 days'));
                 riga.appendChild(n);
                 riga.appendChild(p);
