@@ -256,15 +256,24 @@
             disegna(voci, 'Nothing here yet.');
         }
 
-        barra.addEventListener('click', function (e) {
-            var b = e.target.closest('.vg-plat-btn');
-            if (b) setTimeout(function () { apri(b.textContent.trim()); }, 0);   // dopo restyle, che filtra la tendina
-        });
-        var attivo = barra.querySelector('.vg-plat-btn.active');
-        if (!attivo || attivo === tutte) {
+        function instagram() {
             var ig = [].filter.call(barra.querySelectorAll('.vg-plat-btn'), function (b) { return b.textContent.trim() === 'Instagram'; })[0];
             if (ig) ig.click();
-        } else apri(attivo.textContent.trim());
+        }
+        barra.addEventListener('click', function (e) {
+            var b = e.target.closest('.vg-plat-btn');
+            if (!b) return;
+            // «All» e' nascosto ma restyle lo clicca da solo (Top 10 senza preferiti): si va su Instagram
+            setTimeout(function () { if (b === tutte) instagram(); else apri(b.textContent.trim()); }, 0);   // dopo restyle
+        });
+        // una stella messa o tolta (restyle-2026.js manda vg-preferiti): My favorites si ridisegna se e' aperto
+        document.addEventListener('vg-preferiti', function () {
+            var a = barra.querySelector('.vg-plat-btn.active');
+            if (a && a.textContent.trim() === 'My favorites') apri('My favorites');
+        });
+        var attivo = barra.querySelector('.vg-plat-btn.active');
+        if (!attivo || attivo === tutte) instagram();
+        else apri(attivo.textContent.trim());
     }
 
     if (document.readyState !== 'loading') bolle(0);
