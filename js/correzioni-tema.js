@@ -144,8 +144,8 @@
         document.body.classList.add('vg-bolle-on');
 
         function ordini(s) { var d = dati.servizi[s.id]; return d ? d[1] : 0; }
-        function perOrdini(a, b) { return ordini(b) - ordini(a) || b.id - a.id; }
-        function perPosizione(a, b) { return (a.position || 0) - (b.position || 0) || a.id - b.id; }
+        // dentro ogni bolla dal prezzo piu' basso al piu' alto; a pari prezzo prima il piu' ordinato (Mirko, 26 dic 2026)
+        function perPrezzo(a, b) { return Number(a.price) - Number(b.price) || ordini(b) - ordini(a) || b.id - a.id; }
 
         function scegli(s, riga) {
             var cid = String(s.cid);
@@ -233,7 +233,7 @@
                 var k = String(s.platform_name || 'Other');
                 (gruppi[k] = gruppi[k] || []).push(s);
             });
-            disegna(Object.keys(gruppi).map(function (k) { return ['', k, gruppi[k].sort(perOrdini)]; }), vuoto);
+            disegna(Object.keys(gruppi).map(function (k) { return ['', k, gruppi[k].sort(perPrezzo)]; }), vuoto);
         }
 
         function apri(nome) {
@@ -246,13 +246,13 @@
             if (PIATTAFORME.indexOf(p) < 0) return;
             var miei = tutti.filter(function (s) { return piattaformaDi(s) === p; }), voci = [];
             if (p === 'instagram') CURATE.forEach(function (c) {
-                voci.push([c[0], c[1], miei.filter(function (s) { return c[2].test(nomiCat[s.cid] || ''); }).sort(perPosizione)]);
+                voci.push([c[0], c[1], miei.filter(function (s) { return c[2].test(nomiCat[s.cid] || ''); }).sort(perPrezzo)]);
             });
             (dati.bolle[p] || []).forEach(function (b) {
                 voci.push([b[1], b[0], miei.filter(function (s) {
                     var d = dati.servizi[s.id];
                     return (d ? d[0] : 'Other') === b[0];
-                }).sort(perOrdini)]);
+                }).sort(perPrezzo)]);
             });
             // servizi arrivati dopo bolle.json: in «Other», cosi' nessuno resta senza bolla
             var visti = {};
@@ -260,12 +260,12 @@
             var fuori = miei.filter(function (s) { return !visti[s.id]; });
             if (fuori.length) {
                 var altro = voci.filter(function (v) { return v[1] === 'Other'; })[0];
-                if (altro) altro[2] = altro[2].concat(fuori).sort(perOrdini);
-                else voci.push(['', 'Other', fuori.sort(perOrdini)]);
+                if (altro) altro[2] = altro[2].concat(fuori).sort(perPrezzo);
+                else voci.push(['', 'Other', fuori.sort(perPrezzo)]);
             }
             if (p === 'instagram') voci.push(['🇮🇹', 'Italy', miei.filter(function (s) {
                 return ITALIA.test(nomeDi(s)) || ITALIA.test(nomiCat[s.cid] || '');
-            }).sort(perOrdini)]);
+            }).sort(perPrezzo)]);
             disegna(voci, 'Nothing here yet.');
         }
 
